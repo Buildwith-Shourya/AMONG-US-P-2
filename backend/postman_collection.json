@@ -1,0 +1,375 @@
+{
+  "info": {
+    "name": "Resume Builder & ATS Checker API (Hackathon)",
+    "_postman_id": "a7b8c9d0-1122-4433-8899-aabbccddeeff",
+    "description": "Complete Postman v2.1 / Thunder Client collection for Resume Builder & ATS Checker Backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" },
+    { "key": "resume_id", "value": "" },
+    { "key": "share_slug", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{base_url}}/health" }
+        },
+        {
+          "name": "Root Info",
+          "request": { "method": "GET", "url": "{{base_url}}/" }
+        }
+      ]
+    },
+    {
+      "name": "Demo Seeder",
+      "item": [
+        {
+          "name": "Seed Hackathon Demo Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.access_token) pm.collectionVariables.set('token', data.access_token);",
+                  "if (data.resumes && data.resumes.length > 0) {",
+                  "  pm.collectionVariables.set('resume_id', data.resumes[data.resumes.length - 1].id);",
+                  "  const shared = data.resumes.find(r => r.share_slug);",
+                  "  if (shared) pm.collectionVariables.set('share_slug', shared.share_slug);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "POST", "url": "{{base_url}}/api/demo/seed" }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.access_token) pm.collectionVariables.set('token', data.access_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Riya Singh\",\n  \"email\": \"riya@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.access_token) pm.collectionVariables.set('token', data.access_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@hackathon.dev\",\n  \"password\": \"demo1234\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resume Builder",
+      "item": [
+        {
+          "name": "List Templates",
+          "request": { "method": "GET", "url": "{{base_url}}/api/resumes/templates" }
+        },
+        {
+          "name": "Create Resume",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.id) pm.collectionVariables.set('resume_id', data.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Full-Stack Resume 2026\",\n  \"template\": \"modern\",\n  \"target_role\": \"fullstack_developer\",\n  \"personal_info\": {\n    \"full_name\": \"Riya Singh\",\n    \"email\": \"riya@example.com\",\n    \"phone\": \"+91 9876543210\",\n    \"location\": \"Delhi, India\",\n    \"linkedin\": \"https://linkedin.com/in/riyasingh\",\n    \"github\": \"https://github.com/riyasingh\"\n  },\n  \"summary\": \"Full-Stack Developer experienced in React, TypeScript, FastAPI, MongoDB, and Docker.\",\n  \"skills\": [\n    { \"category\": \"Tech Stack\", \"items\": [\"React\", \"TypeScript\", \"Python\", \"FastAPI\", \"MongoDB\", \"Docker\"] }\n  ],\n  \"experience\": [\n    {\n      \"company\": \"CloudApps\",\n      \"role\": \"Software Engineer\",\n      \"start_date\": \"Jan 2024\",\n      \"current\": true,\n      \"bullets\": [\n        \"Engineered React + FastAPI dashboard serving 30,000+ users and cut latency by 40%.\"\n      ]\n    }\n  ]\n}"
+            },
+            "url": "{{base_url}}/api/resumes"
+          }
+        },
+        {
+          "name": "List My Resumes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/resumes"
+          }
+        },
+        {
+          "name": "Get Resume By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/resumes/{{resume_id}}"
+          }
+        },
+        {
+          "name": "Update Resume",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"template\": \"classic\"\n}" },
+            "url": "{{base_url}}/api/resumes/{{resume_id}}"
+          }
+        },
+        {
+          "name": "Duplicate Resume",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/resumes/{{resume_id}}/duplicate"
+          }
+        },
+        {
+          "name": "Export PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/resumes/{{resume_id}}/export/pdf?template=modern"
+          }
+        },
+        {
+          "name": "Export TXT",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/resumes/{{resume_id}}/export/txt"
+          }
+        },
+        {
+          "name": "Toggle Public Share Link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.share_slug) pm.collectionVariables.set('share_slug', data.share_slug);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"is_public\": true\n}" },
+            "url": "{{base_url}}/api/resumes/{{resume_id}}/share"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public Resume Sharing",
+      "item": [
+        {
+          "name": "View Shared Resume JSON",
+          "request": { "method": "GET", "url": "{{base_url}}/api/public/resumes/{{share_slug}}" }
+        },
+        {
+          "name": "Download Shared Resume PDF",
+          "request": { "method": "GET", "url": "{{base_url}}/api/public/resumes/{{share_slug}}/pdf" }
+        }
+      ]
+    },
+    {
+      "name": "ATS Checker & Compare",
+      "item": [
+        {
+          "name": "List Supported Roles",
+          "request": { "method": "GET", "url": "{{base_url}}/api/ats/roles" }
+        },
+        {
+          "name": "Analyze Raw Text",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resume_text\": \"Priya Patel\\npriya@example.com | +91 9876543210 | linkedin.com/in/priyapatel\\nSKILLS\\nPython, FastAPI, MongoDB, Docker, Git\\nEXPERIENCE\\nBackend Dev | Acme | 2024\\n- Architected FastAPI services handling 25,000+ requests/day, cutting latency by 40%.\",\n  \"job_description\": \"Backend Developer with Python, FastAPI, MongoDB, PostgreSQL, Docker, AWS, Redis.\",\n  \"target_role\": \"backend_developer\",\n  \"include_ai_feedback\": true\n}"
+            },
+            "url": "{{base_url}}/api/ats/analyze-text"
+          }
+        },
+        {
+          "name": "Analyze Saved Builder Resume",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"job_description\": \"Backend Developer with Python, FastAPI, MongoDB, PostgreSQL, Docker, AWS, Redis.\",\n  \"include_ai_feedback\": true\n}"
+            },
+            "url": "{{base_url}}/api/ats/analyze-resume/{{resume_id}}"
+          }
+        },
+        {
+          "name": "Compare Before vs After",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"before_text\": \"John Doe\\nResponsible for backend tasks and worked on Python scripts.\",\n  \"after_text\": \"John Doe\\njohn@example.com | +91 9876543210 | linkedin.com/in/johndoe\\nSUMMARY\\nBackend Developer skilled in Python, FastAPI, MongoDB, Docker.\\nSKILLS\\nPython, FastAPI, MongoDB, PostgreSQL, Docker, AWS, Redis, Git\\nEXPERIENCE\\nBackend Engineer | Acme | 2024\\n- Architected FastAPI microservices handling 40,000+ requests/day, reducing latency by 45%.\",\n  \"job_description\": \"Backend Developer with Python, FastAPI, MongoDB, PostgreSQL, Docker, AWS, Redis.\",\n  \"target_role\": \"backend_developer\"\n}"
+            },
+            "url": "{{base_url}}/api/ats/compare"
+          }
+        },
+        {
+          "name": "ATS Scan History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/ats/history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Career Assistant",
+      "item": [
+        {
+          "name": "Enhance Bullets",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bullets\": [\"responsible for building backend APIs\", \"worked on database queries\"],\n  \"role\": \"Backend Developer\"\n}"
+            },
+            "url": "{{base_url}}/api/ai/enhance-bullets"
+          }
+        },
+        {
+          "name": "Generate Summary",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_role\": \"Backend Developer\",\n  \"skills\": [\"Python\", \"FastAPI\", \"MongoDB\", \"Docker\"],\n  \"experience_years\": 2,\n  \"highlights\": [\"reduced API latency by 40%\"]\n}"
+            },
+            "url": "{{base_url}}/api/ai/generate-summary"
+          }
+        },
+        {
+          "name": "Tailor Suggestions",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resume_text\": \"Developer with Python and SQL experience building web apps.\",\n  \"job_description\": \"Looking for Backend Developer with Python, FastAPI, MongoDB, Docker, AWS.\"\n}"
+            },
+            "url": "{{base_url}}/api/ai/tailor-suggestions"
+          }
+        },
+        {
+          "name": "Generate Cover Letter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resume_text\": \"Priya Patel\\nBackend Developer skilled in Python, FastAPI, MongoDB, Docker, AWS.\",\n  \"job_description\": \"Hiring a Backend Developer proficient in Python, FastAPI, MongoDB, and Docker.\",\n  \"company_name\": \"FinScale Labs\",\n  \"role_title\": \"Backend Developer\",\n  \"tone\": \"professional\"\n}"
+            },
+            "url": "{{base_url}}/api/ai/generate-cover-letter"
+          }
+        },
+        {
+          "name": "Generate Interview Prep Questions",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resume_text\": \"Priya Patel\\nBackend Developer skilled in Python, FastAPI, MongoDB, Docker.\\n- Reduced API latency by 42%.\",\n  \"job_description\": \"Backend Developer with Python, FastAPI, MongoDB, PostgreSQL, Docker, AWS, Redis.\",\n  \"target_role\": \"backend_developer\",\n  \"num_questions\": 8\n}"
+            },
+            "url": "{{base_url}}/api/ai/interview-questions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard Analytics",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/dashboard/stats"
+          }
+        }
+      ]
+    }
+  ]
+}

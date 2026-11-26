@@ -1,0 +1,14 @@
+.DS_Store
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# Backend secrets, venv, and local DB
+backend/.venv/
+backend/.env
+backend/data/
+
+# Frontend dependencies, build, and env
+frontend/node_modules/
+frontend/dist/
+frontend/.env

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: resume-builder-ats-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: production
+      - key: DB_MODE
+        value: auto
+      - key: ALLOW_IN_MEMORY_FALLBACK
+        value: "true"
+      - key: LOCAL_DB_FILE
+        value: data/local_db.json
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_PROVIDER
+        value: auto
+      - key: MONGODB_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
