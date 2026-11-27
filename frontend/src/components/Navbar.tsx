@@ -73,14 +73,10 @@ export function Navbar({
           )}
 
           {user ? (
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span className="pill pill-indigo" title={user.email}>
-                {user.full_name.split(" ")[0]}
-              </span>
-              <button className="btn btn-secondary btn-sm" onClick={onLogout} title="Logout">
-                <LogOut size={14} />
-              </button>
-            </div>
+            <button className="btn btn-secondary btn-sm" onClick={onLogout} title="Logout">
+              <LogOut size={14} />
+              <span>Logout</span>
+            </button>
           ) : (
             <button className="btn btn-secondary btn-sm" onClick={onOpenAuth}>
               <LogIn size={14} />
